@@ -1,0 +1,21 @@
+{
+  "name": "BrowserPad",
+  "short_name": "BrowserPad",
+  "description": "Notes on A4 pages and on PDF documents. Everything stays on your device.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F0F0F",
+  "theme_color": "#0F0F0F",
+  "categories": ["productivity", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "New note", "url": "./#/new" }],
+  "file_handlers": [{ "action": "./", "accept": { "application/pdf": [".pdf"] } }],
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] }
+}

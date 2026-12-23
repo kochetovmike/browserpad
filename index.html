@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Everything stays on the device: the page may only talk to its own site. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>BrowserPad</title>
+  <meta name="description" content="Handwritten and typed notes on A4 pages and on PDF documents, by kochetovmike. Works offline; nothing is uploaded.">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0F0F0F" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-title" content="BrowserPad">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+
+<div class="layout" id="library">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside class="sidenav" id="sidebar">
+    <a class="brand" href="./" aria-label="BrowserPad home">
+      <img src="icons/icon.svg" alt="" width="24" height="24"><span>Browser<span class="brand-accent">Pad</span></span>
+    </a>
+    <nav aria-label="Sections">
+      <p class="nav-caption" aria-hidden="true">Sections</p>
+      <ul class="nav-list" id="nav-sections"></ul>
+      <details class="nav-group" id="nav-recent" hidden>
+        <summary><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.5 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Recent</summary>
+        <ul class="nav-list" id="nav-recent-list"></ul>
+      </details>
+    </nav>
+  </aside>
+  <div class="content">
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <h1 id="hero-title">BrowserPad</h1>
+        <p class="tagline">Notes on A4 pages, and on your PDFs.</p>
+        <p class="lead">Write, type and draw with a pen, finger or mouse. Notes are saved on this device as you work, and export as PDF.</p>
+        <div class="actions">
+          <button type="button" id="new-note">New note</button>
+          <button type="button" class="ghost" id="open-pdf">Open PDF</button>
+        </div>
+        <label class="drop-zone" id="drop-zone">
+          <input type="file" id="file-open" accept=".pdf,application/pdf" multiple>
+          <div>Drop a PDF here or <strong>click to browse</strong> to make notes on it</div>
+          <div class="dz-hint">The original file is not changed.</div>
+        </label>
+        <div class="err" id="home-err" role="alert"></div>
+      </section>
+
+      <section id="notes" class="section" aria-labelledby="notes-title">
+        <div class="wrap">
+          <h2 id="notes-title">Your notes</h2>
+          <p class="section-lead" id="notes-lead">Last edited first.</p>
+          <div class="webtool-grid" id="docs"></div>
+        </div>
+      </section>
+
+      <section id="preferences" class="section" aria-labelledby="prefs-title">
+        <div class="wrap">
+          <h2 id="prefs-title">Preferences</h2>
+          <p class="section-lead">Saved in this browser, like your last tool, colors and page positions.</p>
+          <label class="pref"><span>Theme</span>
+            <select class="fmt" data-pref="theme"><option value="auto">Same as the system</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label class="pref"><span>New notes<small>Following the screen: horizontal A4, or vertical while the device is held upright.</small></span>
+            <select class="fmt" data-pref="orient"><option value="auto">Follow the screen</option><option value="landscape">Always horizontal</option><option value="portrait">Always vertical</option></select></label>
+          <label class="pref"><span>Paper for new notes</span>
+            <select class="fmt" data-pref="paper"><option value="blank">Blank</option><option value="lines">Lines, 8 mm</option><option value="grid">Grid, 5 mm</option><option value="dots">Dots, 5 mm</option></select></label>
+          <label class="pref"><span>Drawing with a finger<small>Automatic: fingers draw until you first use a pen, then they scroll. Two fingers always scroll and zoom.</small></span>
+            <select class="fmt" data-pref="finger"><option value="auto">Automatic</option><option value="draw">Always draw</option><option value="scroll">Always scroll</option></select></label>
+          <div class="pref"><span>Backup<small>Notes exist only in this browser, and clearing its site data deletes them. A backup file also moves them to another device.</small></span>
+            <span class="actions">
+              <button type="button" class="ghost" id="backup">Back up all</button>
+              <button type="button" class="ghost" id="restore">Restore</button>
+            </span></div>
+          <input type="file" id="file-restore" accept=".browserpad" hidden>
+          <p class="muted small" id="prefs-status" role="status"></p>
+        </div>
+      </section>
+
+      <section id="about" class="section" aria-labelledby="about-title">
+        <div class="wrap">
+          <div class="about">
+          <h2 id="about-title">About</h2>
+          <p>BrowserPad is a plain static site with no accounts, no server and no tracking.</p>
+          <ul class="points">
+            <li><b>Author</b>: <a href="https://kochetovmike.github.io/" target="_blank" rel="noopener">kochetovmike</a></li>
+            <li><b>License</b>: MIT</li>
+            <li><b>Source</b>: <a href="https://github.com/kochetovmike/browserpad" target="_blank" rel="noopener">github.com/kochetovmike/browserpad</a></li>
+            <li><b>Privacy</b>: notes and PDFs stay in your browser's storage. They are never uploaded.</li>
+            <li><b>Also by the author</b>: <a href="https://kochetovmike.github.io/browsertools/" target="_blank" rel="noopener">BrowserTools</a>, for merging, splitting and cropping PDFs and converting text, and <a href="https://rigvet.com/" target="_blank" rel="noopener">Rigvet</a>, a portable Windows app for PC diagnostics.</li>
+          </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-credit">
+          <p>MIT license · © 2026 <a href="https://kochetovmike.github.io/" target="_blank" rel="noopener">kochetovmike</a></p>
+          <p class="footer-note">Everything runs locally in your browser. Nothing is uploaded.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/kochetovmike/browserpad" target="_blank" rel="noopener">Source</a></li>
+          <li><a href="https://kochetovmike.github.io/browsertools/" target="_blank" rel="noopener">BrowserTools</a></li>
+          <li><a href="https://rigvet.com/" target="_blank" rel="noopener">Rigvet</a></li>
+        </ul>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<main class="ed" id="ed" data-tool="pen" hidden>
+  <div class="bar" role="toolbar" aria-label="Document">
+    <button type="button" class="ib" id="home" title="All notes"><img src="icons/icon.svg" alt=""></button>
+    <button type="button" class="ib" id="side-btn" data-ico="side" title="Show or hide the page list"></button>
+    <input type="text" id="title" aria-label="Title" spellcheck="false" autocomplete="off">
+    <span class="sep"></span>
+    <button type="button" class="ib" id="undo" data-ico="undo" title="Undo (Ctrl+Z)"></button>
+    <button type="button" class="ib" id="redo" data-ico="redo" title="Redo (Ctrl+Y)"></button>
+    <span class="sep"></span>
+    <input type="number" id="page-no" min="1" aria-label="Page number"><span id="page-count"></span>
+    <span class="sep"></span>
+    <button type="button" class="ib" id="zoom-out" data-ico="minus" title="Zoom out (Ctrl+−)"></button>
+    <span id="zoom-val"></span>
+    <button type="button" class="ib" id="zoom-in" data-ico="plus" title="Zoom in (Ctrl++)"></button>
+    <button type="button" class="ib" id="fit-w" data-ico="fitw" title="Fit width"></button>
+    <button type="button" class="ib" id="fit-p" data-ico="fitp" title="Fit page"></button>
+    <span class="grow"></span>
+    <button type="button" class="ib" id="turn" data-ico="turn" title="Turn page: horizontal or vertical"></button>
+    <select class="fmt" id="paper" aria-label="Paper of this page" title="Paper of this page">
+      <option value="blank">Blank</option><option value="lines">Lines</option><option value="grid">Grid</option><option value="dots">Dots</option>
+    </select>
+    <button type="button" id="export">Export PDF</button>
+  </div>
+
+  <div class="bar" role="toolbar" aria-label="Drawing tools">
+    <button type="button" class="ib" data-tool="select" data-ico="select" title="Select: move, resize and rotate, or drag a box around several objects (V)"></button>
+    <button type="button" class="ib" data-tool="pen" data-ico="pen" title="Pen (P). Hold Shift for a straight line"></button>
+    <button type="button" class="ib" data-tool="hl" data-ico="hl" title="Highlighter (H). Hold Shift for a straight line"></button>
+    <button type="button" class="ib" data-tool="eraser" data-ico="eraser" title="Eraser: removes whole strokes and objects (E)"></button>
+    <span class="sep"></span>
+    <button type="button" class="ib" data-tool="text" data-ico="text" title="Text (T)"></button>
+    <button type="button" class="ib" id="add-image" data-ico="image" title="Insert image (I). You can also paste or drop one"></button>
+    <span class="sep"></span>
+    <button type="button" class="ib" data-tool="line" data-ico="line" title="Line (L)"></button>
+    <button type="button" class="ib" data-tool="arrow" data-ico="arrow" title="Arrow (A)"></button>
+    <button type="button" class="ib" data-tool="rect" data-ico="rect" title="Rectangle (R)"></button>
+    <button type="button" class="ib" data-tool="ellipse" data-ico="ellipse" title="Ellipse (O)"></button>
+    <span class="sep"></span>
+    <div class="props" id="props">
+      <span class="swatches" data-prop="color" id="swatches"></span>
+      <input type="color" id="p-color" data-prop="color" aria-label="Color" title="Color">
+      <label data-prop="width">Width <input type="range" id="p-width" min="0.5" max="40" step="0.5"></label>
+      <label data-prop="opacity">Opacity <input type="range" id="p-opacity" min="0.1" max="1" step="0.05"></label>
+      <label data-prop="fill"><input type="checkbox" id="p-fill"> Fill</label>
+      <select class="fmt" id="p-font" data-prop="font" aria-label="Font">
+        <option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option>
+      </select>
+      <label data-prop="size">Size <input type="number" id="p-size" min="4" max="400" step="1"></label>
+      <label data-prop="bold"><input type="checkbox" id="p-bold"> Bold</label>
+      <button type="button" class="ib" id="obj-dup" data-prop="object" data-ico="dup" title="Duplicate (Ctrl+D)"></button>
+      <button type="button" class="ib" id="obj-del" data-prop="object" data-ico="trash" title="Delete (Del)"></button>
+      <span id="hint"></span>
+    </div>
+  </div>
+
+  <div class="err" id="err" role="alert"></div>
+
+  <div class="ed-body">
+    <aside class="side" id="side" aria-label="Pages">
+      <div class="side-tools">
+        <button type="button" class="ib" id="pg-add" data-ico="blank" title="Insert a note page after this one"></button>
+        <button type="button" class="ib" id="pg-dup" data-ico="dup" title="Duplicate page"></button>
+        <button type="button" class="ib" id="pg-up" data-ico="up" title="Move page earlier"></button>
+        <button type="button" class="ib" id="pg-down" data-ico="down" title="Move page later"></button>
+        <button type="button" class="ib" id="pg-del" data-ico="trash" title="Delete page"></button>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </aside>
+    <div class="view" id="view" tabindex="0" aria-label="Pages">
+      <div class="pages" id="pages"></div>
+      <div class="after-pages"><button type="button" class="ghost" id="add-end">Add page</button></div>
+    </div>
+  </div>
+  <div class="bar status"><span id="status" role="status"></span></div>
+  <input type="file" id="file-image" accept="image/*" multiple hidden>
+</main>
+
+<noscript><p class="wrap">BrowserPad needs JavaScript.</p></noscript>
+</body>
+</html>
